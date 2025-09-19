@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>課程修讀表單</title>
+  <style>
+    body {
+      font-family: "Microsoft JhengHei", Arial, sans-serif;
+      background: #f8f9fa;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .form-container {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 8px;
+      max-width: 850px;
+      width: 100%;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 1.4rem;
+    }
+
+    .question {
+      font-weight: bold;
+      margin: 20px 0 10px;
+      font-size: 1.1rem;
+      color: #333;
+    }
+
+    .course-item {
+      border: 1px solid #ddd;
+      padding: 10px;
+      margin-bottom: 15px;
+      border-radius: 5px;
+      background: #fafafa;
+    }
+
+    .course-item label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: normal;
+    }
+
+    .year-select {
+      margin-top: 8px;
+      display: none;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 1rem;
+    }
+
+    button {
+      background-color: #007bff;
+      color: #fff;
+      padding: 12px;
+      border: none;
+      border-radius: 6px;
+      width: 100%;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <h2>課程修讀調查</h2>
+    <form id="courseForm">
+
+      <!-- 姓名 -->
+      <div class="question">姓名：</div>
+      <input type="text" name="name" placeholder="請輸入姓名" required>
+
+      <!-- Q1 -->
+      <div class="question">1. 您是否曾經修讀以下課程？ (可選多個)</div>
+      <div class="course-list q1"></div>
+
+      <!-- Q2 -->
+      <div class="question">2. 您是否現正修讀以下課程？ (可選多個)</div>
+      <div class="course-list q2"></div>
+
+      <!-- Q3 -->
+      <div class="question">3. 本人有意修讀以下課程 (可選多個)</div>
+      <div class="course-list q3"></div>
+
+      <button type="submit">提交</button>
+    </form>
+  </div>
+
+  <script>
+    // 課程清單
+    const courses = [
+      "非華語幼兒的學與教 - 幼稚園教師專業發展課程(基礎課程) （香港中文大學教育學院中文教育研究中心）",
+      "非華語幼兒的學與教 - 幼稚園教師專業發展課程20",
+      "非華語幼兒的學與教 - 幼稚園教師專業發展課程(進階課程) （香港大學教育學院中文教育研究中心）",
+      "教師專業進修課程證書 (非華語幼兒的中國語文教學) （香港教育大學）",
+      "幼兒教育榮譽學士課程 (領導與非華語幼兒) （香港教育大學）",
+      "「提升老師文化回應及社會情感教學效能」專業發展課程 （香港教育大學）",
+      "「多元文化兒童中文學習」教師專業發展課程(導入與理論) 及 「多元文化兒童中文學習」教師專業發展課程 （香港教育大學）",
+      "沒有修讀任何相關課程"
+    ];
+
+    // 建立課程清單
+    function createCourseList(container, inputName, yearLabel) {
+      courses.forEach(course => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "course-item";
+
+        const label = document.createElement("label");
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.name = inputName;
+        checkbox.value = course;
+        label.appendChild(checkbox);
+        label.append(" " + course);
+
+        wrapper.appendChild(label);
+
+        if (!course.includes("沒有修讀")) {
+          const yearBox = document.createElement("div");
+          yearBox.className = "year-select";
+
+          const yearLabelEl = document.createElement("label");
+          yearLabelEl.textContent = yearLabel;
+
+          const select = document.createElement("select");
+          yearBox.appendChild(yearLabelEl);
+          yearBox.appendChild(select);
+          wrapper.appendChild(yearBox);
+        }
+
+        container.appendChild(wrapper);
+      });
+    }
+
+    createCourseList(document.querySelector(".q1"), "q1-courses", "完成年份：");
+    createCourseList(document.querySelector(".q2"), "q2-courses", "完成年份：");
+    createCourseList(document.querySelector(".q3"), "q3-courses", "完成年份：");
+
+    // 生成年份選單 (2001–2025)
+    function generateYearOptions(select) {
+      select.innerHTML = '<option value="">-- 請選擇年份 --</option>';
+      for (let y = 2025; y >= 2001; y--) {
+        let opt = document.createElement("option");
+        opt.value = y;
+        opt.textContent = y;
+        select.appendChild(opt);
+      }
+    }
+    document.querySelectorAll(".year-select select").forEach(generateYearOptions);
+
+    // 控制 checkbox 顯示
+    function setupCheckboxes(scope) {
+      const checkboxes = scope.querySelectorAll("input[type=checkbox]");
+      checkboxes.forEach(cb => {
+        cb.addEventListener("change", () => {
+          const yearBox = cb.closest(".course-item").querySelector(".year-select");
+          if (cb.value.includes("沒有修讀") && cb.checked) {
+            // 選 "沒有修讀" -> 取消其他
+            checkboxes.forEach(other => {
+              if (other !== cb) {
+                other.checked = false;
+                const box = other.closest(".course-item").querySelector(".year-select");
+                if (box) box.style.display = "none";
+              }
+            });
+          } else if (!cb.value.includes("沒有修讀")) {
+            if (cb.checked) {
+              yearBox.style.display = "block";
+            } else {
+              yearBox.style.display = "none";
+            }
+            const noneOption = scope.querySelector('input[value*="沒有修讀"]');
+            if (noneOption) noneOption.checked = false;
+          }
+        });
+      });
+    }
+    document.querySelectorAll(".course-list").forEach(setupCheckboxes);
+  </script>
+</body>
+</html>
